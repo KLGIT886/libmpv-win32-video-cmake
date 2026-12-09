@@ -1,5 +1,7 @@
 ExternalProject_Add(game-music-emu
-    GIT_REPOSITORY https://bitbucket.org/mpyne/game-music-emu.git
+    # 原地址 bitbucket.org/mpyne/game-music-emu 的 workspace 因长期无活动被停用，
+    # clone 返回 403；改用官方 GitHub 仓库（同一份历史）。
+    GIT_REPOSITORY https://github.com/libgme/game-music-emu.git
     SOURCE_DIR ${SOURCE_LOCATION}
     GIT_CLONE_FLAGS "--filter=tree:0"
     UPDATE_COMMAND ""
