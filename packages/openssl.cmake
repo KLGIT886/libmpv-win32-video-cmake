@@ -7,6 +7,14 @@ ExternalProject_Add(openssl
     SOURCE_DIR ${SOURCE_LOCATION}
     GIT_CLONE_FLAGS "--sparse --filter=tree:0"
     GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !test"
+    # OpenSSL 2026-11-24 的 cf792927（param-names）把 OSSL_PKEY_PARAM_* 从 #define
+    # 改成了导出变量（util/libcrypto.num + mkdef 生成的 .def），aarch64 静态链接
+    # 叠加 ThinLTO 时，ld.lld 无法对 IMAGE_REL_ARM64_PAGEBASE_REL21 做数据自动导入，
+    # 报 "unable to automatically import from OSSL_PKEY_PARAM_*"，ffmpeg configure
+    # 里 libssh 的测试链接因此失败（x86/i686 不受影响）。
+    # 暂钉在引入该改动的前一个提交（即上游 11-23 成功构建时的状态），等上游修复后再解除。
+    GIT_REMOTE_NAME origin
+    GIT_RESET ce0aecb64e704e8783d8d428b3302a402e153525
     GIT_SUBMODULES ""
     UPDATE_COMMAND ""
     PATCH_COMMAND ${EXEC} git am --3way ${CMAKE_CURRENT_SOURCE_DIR}/openssl-*.patch
